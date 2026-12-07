@@ -1,0 +1,620 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROBL0X - Home</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #e5e5e5;
+  color: #333;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* TOP NAVIGATION */
+.topbar {
+  height: 44px;
+  background: #8051df;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 25px;
+  color: white;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.logo {
+  font-size: 27px;
+  font-weight: 900;
+  color: white;
+  text-shadow: 1px 2px #2867a8;
+  letter-spacing: -1px;
+}
+
+.top-links {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  white-space: nowrap;
+}
+
+.top-links a {
+  color: white;
+  text-decoration: none;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.search {
+  flex: 1;
+  max-width: 280px;
+  height: 31px;
+  border: 1px solid #ddd;
+  border-radius: 2px;
+  padding: 7px;
+  outline: none;
+}
+
+.top-right {
+  margin-left: auto;
+  display: flex;
+  gap: 17px;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.top-right span {
+  cursor: pointer;
+}
+
+/* LEFT SIDEBAR */
+.sidebar {
+  width: 175px;
+  background: #f1f1f1;
+  position: fixed;
+  top: 44px;
+  bottom: 0;
+  left: 0;
+  padding: 12px 10px;
+  overflow-y: auto;
+  border-right: 1px solid #ddd;
+}
+
+.sidebar-user {
+  border-bottom: 2px solid #ccc;
+  padding: 4px 0 10px;
+  margin-bottom: 7px;
+  font-size: 14px;
+}
+
+.side-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 2px;
+  color: #333;
+  text-decoration: none;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.side-link:hover {
+  background: #ddd;
+}
+
+.side-icon {
+  width: 22px;
+  font-size: 20px;
+  text-align: center;
+}
+
+.upgrade {
+  background: #8952e9;
+  color: white;
+  padding: 11px;
+  border: none;
+  width: 100%;
+  margin-top: 10px;
+  cursor: pointer;
+}
+
+/* MAIN CONTENT */
+.main {
+  margin-left: 175px;
+}
+
+.announcement {
+  height: 40px;
+  background: #e8f3fb;
+  text-align: center;
+  padding: 11px;
+  color: #24516d;
+  font-weight: bold;
+  font-size: 15px;
+}
+
+.content {
+  max-width: 1100px;
+  margin: auto;
+  padding: 10px 20px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) 135px;
+  gap: 12px;
+}
+
+/* ADVERTISEMENTS */
+.ad {
+  height: 510px;
+  background: #242424;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  font-size: 25px;
+  font-weight: bold;
+  overflow: hidden;
+  padding: 10px;
+}
+
+.ad small {
+  display: block;
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+.ad-label {
+  font-size: 10px;
+  color: #777;
+  margin-top: 4px;
+}
+
+/* PROFILE GREETING */
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 130px;
+  margin-bottom: 8px;
+}
+
+.avatar {
+  width: 125px;
+  height: 125px;
+  border-radius: 50%;
+  background: linear-gradient(145deg,#ddd,#777);
+  border: 5px solid white;
+  display: grid;
+  place-items: center;
+  font-size: 65px;
+  box-shadow: 0 2px 5px #aaa;
+}
+
+.greeting {
+  font-size: 25px;
+}
+
+/* SECTION HEADERS */
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 14px 0 7px;
+  font-size: 16px;
+  color: #555;
+}
+
+.see-all {
+  background: #00a5ed;
+  border: none;
+  color: white;
+  border-radius: 3px;
+  padding: 6px 20px;
+  cursor: pointer;
+}
+
+/* FRIENDS */
+.friends-box {
+  background: white;
+  border: 1px solid #ccc;
+  min-height: 53px;
+  padding: 17px 12px;
+  box-shadow: 0 2px 4px #ccc;
+  color: #aaa;
+  font-size: 13px;
+}
+
+/* GAMES */
+.games {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.game-card {
+  background: white;
+  padding: 7px;
+  border: 1px solid #ccc;
+  box-shadow: 0 2px 4px #ccc;
+  min-width: 0;
+  cursor: pointer;
+  transition: transform .15s;
+}
+
+.game-card:hover {
+  transform: translateY(-3px);
+}
+
+.game-image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: linear-gradient(135deg,#2779b8,#8ac7dc);
+  display: grid;
+  place-items: center;
+  color: white;
+  font-size: 35px;
+  font-weight: bold;
+  text-align: center;
+  overflow: hidden;
+}
+
+.game-card h4 {
+  font-size: 12px;
+  font-weight: normal;
+  margin: 8px 0 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.players {
+  color: #888;
+  font-size: 10px;
+}
+
+.rating {
+  color: #888;
+  margin-top: 7px;
+  font-size: 13px;
+}
+
+/* FEED AND BLOG */
+.lower {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.feed-box, .blog-box {
+  background: white;
+  border: 1px solid #ccc;
+  padding: 12px;
+  min-height: 110px;
+}
+
+.feed-input {
+  width: 70%;
+  padding: 12px;
+  border: 1px solid #bbb;
+}
+
+.share {
+  background: #05b85e;
+  color: white;
+  padding: 12px 20px;
+  border: none;
+  cursor: pointer;
+}
+
+.blog-link {
+  color: #1684c5;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* CHAT PANEL */
+.chat {
+  position: fixed;
+  right: 30px;
+  bottom: 0;
+  width: 250px;
+  height: 36px;
+  background: #168fe0;
+  color: white;
+  border-radius: 5px 5px 0 0;
+  padding: 10px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  z-index: 20;
+}
+
+/* RESPONSIVE */
+@media(max-width:900px) {
+  .sidebar {
+    width: 145px;
+  }
+
+  .main {
+    margin-left: 145px;
+  }
+
+  .columns {
+    grid-template-columns: 1fr;
+  }
+
+  .ad {
+    display: none;
+  }
+
+  .games {
+    grid-template-columns: repeat(3,1fr);
+  }
+
+  .top-links {
+    gap: 10px;
+  }
+}
+
+@media(max-width:600px) {
+  .sidebar {
+    display: none;
+  }
+
+  .main {
+    margin-left: 0;
+  }
+
+  .topbar {
+    gap: 10px;
+  }
+
+  .top-links {
+    display: none;
+  }
+
+  .games {
+    grid-template-columns: repeat(2,1fr);
+  }
+
+  .lower {
+    grid-template-columns: 1fr;
+  }
+
+  .content {
+    padding: 10px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="logo">ROBL0X</div>
+
+  <nav class="top-links">
+    <a onclick="showPage('Games')">Games</a>
+    <a onclick="showPage('Catalog')">Catalog</a>
+    <a onclick="showPage('Create')">Create</a>
+    <a onclick="showPage('Download')">Download</a>
+    <a onclick="showPage('Donate')">Donate</a>
+  </nav>
+
+  <input class="search" id="search"
+    placeholder="Search ROBL0X..." onkeydown="if(event.key==='Enter') searchGames()">
+
+  <div class="top-right">
+    <span id="topUsername">@guest</span>
+    <span>13+</span>
+    <span>▤</span>
+    <span>Ⓡ 100</span>
+    <span>🎟 30</span>
+    <span onclick="showPage('Settings')">⚙</span>
+  </div>
+</header>
+
+<aside class="sidebar">
+  <div class="sidebar-user" id="sidebarUsername">Guest</div>
+
+  <a class="side-link" onclick="showPage('Home')"><span class="side-icon">⌂</span>Home</a>
+  <a class="side-link" onclick="showPage('Profile')"><span class="side-icon">♙</span>Profile</a>
+  <a class="side-link" onclick="showPage('Messages')"><span class="side-icon">▤</span>Messages</a>
+  <a class="side-link" onclick="showPage('Friends')"><span class="side-icon">♧</span>Friends</a>
+  <a class="side-link" onclick="showPage('Avatar')"><span class="side-icon">♟</span>Avatar</a>
+  <a class="side-link" onclick="showPage('Inventory')"><span class="side-icon">▣</span>Inventory</a>
+  <a class="side-link" onclick="showPage('Trade')"><span class="side-icon">⇄</span>Trade</a>
+  <a class="side-link" onclick="showPage('Groups')"><span class="side-icon">♧</span>Groups</a>
+  <a class="side-link" onclick="showPage('Forums')"><span class="side-icon">▱</span>Forums</a>
+  <a class="side-link" onclick="showPage('Events')"><span class="side-icon">⚑</span>Events</a>
+  <a class="side-link" onclick="showPage('Promo')"><span class="side-icon">♧</span>Promo</a>
+  <a class="side-link" onclick="showPage('Donations')"><span class="side-icon">♙</span>Donations</a>
+
+  <button class="upgrade" onclick="showPage('Membership')">Upgrade Now</button>
+</aside>
+
+<main class="main">
+
+  <div class="announcement">
+    WELCOME TO ROBL0X! EXPLORE GAMES AND MEET PLAYERS.
+  </div>
+
+  <div class="content">
+    <div class="columns">
+
+      <div>
+        <div class="ad">
+          <div>
+            ROBL0X
+            <small>YOUR NEXT ADVENTURE STARTS HERE</small>
+          </div>
+        </div>
+        <div class="ad-label">ADVERTISEMENT</div>
+      </div>
+
+      <div>
+
+        <section class="profile-header">
+          <div class="avatar">🙂</div>
+          <div class="greeting" id="greeting">Hello, Guest!</div>
+        </section>
+
+        <div class="section-heading">
+          <span>Friends (0)</span>
+          <button class="see-all" onclick="showPage('Friends')">See All</button>
+        </div>
+
+        <div class="friends-box">No friends yet</div>
+
+        <div class="section-heading">
+          <span>Continue</span>
+          <button class="see-all" onclick="showPage('Games')">See All</button>
+        </div>
+
+        <section class="games" id="games">
+
+          <div class="game-card" onclick="openGame('Natural Disaster Survival')">
+            <div class="game-image">🌊</div>
+            <h4>Natural Disaster Survival</h4>
+            <div class="players">1 Playing</div>
+            <div class="rating">👍 ▰ ▰ ▰ ▰</div>
+          </div>
+
+          <div class="game-card" onclick="openGame('Ragdoll Engine')">
+            <div class="game-image">🧍</div>
+            <h4>Ragdoll Engine</h4>
+            <div class="players">0 Playing</div>
+            <div class="rating">👍 ▰ ▰ ▰ ▰</div>
+          </div>
+
+          <div class="game-card" onclick="openGame('Limited Simulator')">
+            <div class="game-image">💰</div>
+            <h4>Limited Simulator</h4>
+            <div class="players">0 Playing</div>
+            <div class="rating">👍 ▰ ▰ ▰ ▰</div>
+          </div>
+
+          <div class="game-card" onclick="openGame('Club Iris')">
+            <div class="game-image">🎵</div>
+            <h4>Club Iris</h4>
+            <div class="players">0 Playing</div>
+            <div class="rating">👍 ▰ ▰ ▰ ▰</div>
+          </div>
+
+          <div class="game-card" onclick="openGame('AFK For Tix')">
+            <div class="game-image">🎮</div>
+            <h4>AFK For Tix</h4>
+            <div class="players">0 Playing</div>
+            <div class="rating">👍 ▰ ▰ ▰ ▰</div>
+          </div>
+
+        </section>
+
+        <section class="lower">
+
+          <div>
+            <div class="section-heading">My Feed</div>
+            <div class="feed-box">
+              <input class="feed-input" id="postInput"
+                placeholder="What are you up to?">
+              <button class="share" onclick="sharePost()">Share</button>
+              <div id="posts"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-heading">Blog News</div>
+            <div class="blog-box">
+              <p class="blog-link">▣ Introducing ROBL0X!</p>
+              <p class="blog-link">▣ New games coming soon.</p>
+              <p class="blog-link">▣ Welcome to our community.</p>
+            </div>
+          </div>
+
+        </section>
+
+      </div>
+
+      <div>
+        <div class="ad">
+          <div>
+            PLAY
+            <br><br>
+            CREATE
+            <br><br>
+            EXPLORE
+          </div>
+        </div>
+        <div class="ad-label">ADVERTISEMENT</div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<div class="chat" onclick="showPage('Chat')">
+  Chat
+</div>
+
+<script>
+const username = localStorage.getItem('robl0x_username') || 'Guest';
+
+document.getElementById('greeting').textContent =
+  'Hello, ' + username + '!';
+
+document.getElementById('sidebarUsername').textContent = username;
+document.getElementById('topUsername').textContent = '@' + username;
+
+function showPage(page) {
+  alert(page + ' page is coming soon!');
+}
+
+function openGame(game) {
+  alert(game + ' will be available when its game page is built.');
+}
+
+function searchGames() {
+  const query = document.getElementById('search').value.toLowerCase();
+  const cards = document.querySelectorAll('.game-card');
+
+  cards.forEach(card => {
+    card.style.display =
+      card.innerText.toLowerCase().includes(query) ? '' : 'none';
+  });
+}
+
+function sharePost() {
+  const input = document.getElementById('postInput');
+  const value = input.value.trim();
+
+  if (!value) {
+    alert('Write something first!');
+    return;
+  }
+
+  const post = document.createElement('p');
+  post.textContent = username + ': ' + value;
+  post.style.borderTop = '1px solid #ddd';
+  post.style.padding = '10px 0';
+
+  document.getElementById('posts').prepend(post);
+  input.value = '';
+}
+</script>
+
+</body>
+</html>
