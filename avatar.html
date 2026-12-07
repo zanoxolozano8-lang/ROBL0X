@@ -1,0 +1,418 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROBL0X - Avatar Editor</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#e5e5e5;
+ color:#333;
+ font-family:Arial,sans-serif
+}
+header{
+ height:48px;
+ background:#8051df;
+ color:white;
+ display:flex;
+ align-items:center;
+ padding:0 20px;
+ gap:30px
+}
+.logo{font-size:27px;font-weight:bold}
+header a{color:white;text-decoration:none}
+main{max-width:1100px;margin:25px auto;padding:15px}
+h2{font-weight:normal}
+.editor{
+ display:grid;
+ grid-template-columns:1.3fr 1fr;
+ gap:20px
+}
+.preview{
+ background:#c9d7e2;
+ border:1px solid #aaa;
+ min-height:520px;
+ position:relative;
+ overflow:hidden
+}
+#avatar{
+ width:100%;
+ height:480px;
+ display:block
+}
+.preview-label{
+ position:absolute;
+ bottom:12px;
+ left:15px;
+ background:#fff;
+ padding:8px 12px;
+ border-radius:4px
+}
+.panel{
+ background:white;
+ border:1px solid #ccc;
+ padding:20px
+}
+.panel h3{
+ border-bottom:1px solid #ddd;
+ padding-bottom:10px;
+ font-weight:normal
+}
+.section{margin:20px 0}
+label{display:block;margin:10px 0 6px}
+select,input[type=color]{
+ width:100%;
+ padding:10px;
+ border:1px solid #bbb;
+ background:white
+}
+input[type=color]{height:42px}
+button{
+ background:#8051df;
+ color:white;
+ border:0;
+ padding:11px 15px;
+ cursor:pointer;
+ border-radius:3px;
+ margin:4px
+}
+button:hover{background:#6940bd}
+.preset{
+ background:#eee;
+ color:#333;
+ border:1px solid #ccc
+}
+.actions{margin-top:15px}
+@media(max-width:750px){
+ .editor{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">ROBL0X</div>
+ <a href="index.html">Home</a>
+ <a href="avatar.html">Avatar</a>
+ <span>Avatar Editor</span>
+</header>
+
+<main>
+ <h2>Customize Your Avatar</h2>
+ <p>Create your own ROBL0X character.</p>
+
+ <div class="editor">
+
+  <div class="preview">
+   <div id="avatar"></div>
+   <div class="preview-label">3D Avatar Preview</div>
+  </div>
+
+  <div class="panel">
+   <h3>Body Customization</h3>
+
+   <div class="section">
+    <label>Head Color</label>
+    <input type="color" id="headColor" value="#f5c68b">
+
+    <label>Torso Color</label>
+    <input type="color" id="torsoColor" value="#2675bd">
+
+    <label>Left Arm Color</label>
+    <input type="color" id="leftArmColor" value="#f5c68b">
+
+    <label>Right Arm Color</label>
+    <input type="color" id="rightArmColor" value="#f5c68b">
+
+    <label>Left Leg Color</label>
+    <input type="color" id="leftLegColor" value="#30343b">
+
+    <label>Right Leg Color</label>
+    <input type="color" id="rightLegColor" value="#30343b">
+   </div>
+
+   <h3>Face</h3>
+
+   <select id="face">
+    <option value="smile">Classic Smile</option>
+    <option value="happy">Happy</option>
+    <option value="cool">Cool</option>
+    <option value="surprised">Surprised</option>
+   </select>
+
+   <h3>Avatar Presets</h3>
+
+   <button class="preset" onclick="preset('classic')">Classic</button>
+   <button class="preset" onclick="preset('blue')">Blue</button>
+   <button class="preset" onclick="preset('dark')">Dark</button>
+   <button class="preset" onclick="preset('gold')">Gold</button>
+
+   <div class="actions">
+    <button onclick="saveAvatar()">Save Avatar</button>
+    <button onclick="resetAvatar()">Reset</button>
+   </div>
+
+   <p id="status"></p>
+  </div>
+
+ </div>
+</main>
+
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const container=document.getElementById('avatar');
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color('#c9d7e2');
+
+const camera=new THREE.PerspectiveCamera(
+ 35,
+ container.clientWidth/container.clientHeight,
+ 0.1,
+ 100
+);
+
+camera.position.set(4,3,7);
+camera.lookAt(0,1.8,0);
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(container.clientWidth,container.clientHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+container.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x777777,2));
+
+const light=new THREE.DirectionalLight(0xffffff,2);
+light.position.set(4,8,5);
+light.castShadow=true;
+scene.add(light);
+
+const floor=new THREE.Mesh(
+ new THREE.PlaneGeometry(20,20),
+ new THREE.MeshStandardMaterial({color:'#dce5ec'})
+);
+floor.rotation.x=-Math.PI/2;
+floor.position.y=-0.05;
+floor.receiveShadow=true;
+scene.add(floor);
+
+const avatar=new THREE.Group();
+scene.add(avatar);
+
+const parts={};
+
+function makePart(name,size,position,color){
+ const mesh=new THREE.Mesh(
+  new THREE.BoxGeometry(...size),
+  new THREE.MeshStandardMaterial({color:color})
+ );
+ mesh.position.set(...position);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ avatar.add(mesh);
+ parts[name]=mesh;
+ return mesh;
+}
+
+makePart('torso',[1.15,1.25,.55],[0,2.05,0],'#2675bd');
+makePart('head',[.85,.85,.85],[0,3.15,0],'#f5c68b');
+makePart('leftArm',[.42,1.25,.48],[-.82,2.05,0],'#f5c68b');
+makePart('rightArm',[.42,1.25,.48],[.82,2.05,0],'#f5c68b');
+makePart('leftLeg',[.48,1.15,.5],[-.3,.65,0],'#30343b');
+makePart('rightLeg',[.48,1.15,.5],[.3,.65,0],'#30343b');
+
+const faceCanvas=document.createElement('canvas');
+faceCanvas.width=256;
+faceCanvas.height=256;
+const ctx=faceCanvas.getContext('2d');
+
+const faceTexture=new THREE.CanvasTexture(faceCanvas);
+const faceMesh=new THREE.Mesh(
+ new THREE.PlaneGeometry(.55,.35),
+ new THREE.MeshBasicMaterial({
+  map:faceTexture,
+  transparent:true
+ })
+);
+faceMesh.position.set(0,3.15,.431);
+avatar.add(faceMesh);
+
+function drawFace(type){
+ ctx.clearRect(0,0,256,256);
+ ctx.fillStyle='#222';
+ ctx.strokeStyle='#222';
+ ctx.lineWidth=10;
+
+ if(type==='smile'){
+  ctx.beginPath();
+  ctx.arc(85,90,12,0,Math.PI*2);
+  ctx.arc(171,90,12,0,Math.PI*2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(128,115,65,.15,Math.PI-.15);
+  ctx.stroke();
+ }
+
+ if(type==='happy'){
+  ctx.beginPath();
+  ctx.arc(85,100,18,0,Math.PI*2);
+  ctx.arc(171,100,18,0,Math.PI*2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(128,105,65,0,Math.PI);
+  ctx.fill();
+ }
+
+ if(type==='cool'){
+  ctx.fillStyle='#111';
+  ctx.fillRect(43,75,78,40);
+  ctx.fillRect(135,75,78,40);
+  ctx.fillRect(118,85,20,8);
+  ctx.beginPath();
+  ctx.moveTo(95,170);
+  ctx.lineTo(161,170);
+  ctx.stroke();
+ }
+
+ if(type==='surprised'){
+  ctx.beginPath();
+  ctx.arc(85,90,14,0,Math.PI*2);
+  ctx.arc(171,90,14,0,Math.PI*2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(128,170,20,28,0,0,Math.PI*2);
+  ctx.stroke();
+ }
+
+ faceTexture.needsUpdate=true;
+}
+
+drawFace('smile');
+
+const colorInputs=[
+ 'headColor','torsoColor','leftArmColor',
+ 'rightArmColor','leftLegColor','rightLegColor'
+];
+
+const colorParts={
+ headColor:'head',
+ torsoColor:'torso',
+ leftArmColor:'leftArm',
+ rightArmColor:'rightArm',
+ leftLegColor:'leftLeg',
+ rightLegColor:'rightLeg'
+};
+
+colorInputs.forEach(id=>{
+ document.getElementById(id).addEventListener('input',()=>{
+  parts[colorParts[id]].material.color.set(
+   document.getElementById(id).value
+  );
+ });
+});
+
+document.getElementById('face').addEventListener('change',e=>{
+ drawFace(e.target.value);
+});
+
+window.preset=function(name){
+ const presets={
+  classic:['#f5c68b','#2675bd','#f5c68b','#f5c68b','#30343b','#30343b'],
+  blue:['#f2c38b','#1457c4','#f2c38b','#f2c38b','#182c55','#182c55'],
+  dark:['#dcae85','#222222','#dcae85','#dcae85','#111111','#111111'],
+  gold:['#f2c38b','#c99b20','#f2c38b','#f2c38b','#292929','#292929']
+ };
+
+ colorInputs.forEach((id,index)=>{
+  document.getElementById(id).value=presets[name][index];
+  parts[colorParts[id]].material.color.set(presets[name][index]);
+ });
+};
+
+window.saveAvatar=function(){
+ const data={};
+
+ colorInputs.forEach(id=>{
+  data[id]=document.getElementById(id).value;
+ });
+
+ data.face=document.getElementById('face').value;
+
+ localStorage.setItem('robl0x_avatar',JSON.stringify(data));
+
+ document.getElementById('status').textContent=
+  'Avatar saved successfully!';
+};
+
+window.resetAvatar=function(){
+ localStorage.removeItem('robl0x_avatar');
+ location.reload();
+};
+
+function loadAvatar(){
+ const saved=localStorage.getItem('robl0x_avatar');
+ if(!saved)return;
+
+ const data=JSON.parse(saved);
+
+ colorInputs.forEach(id=>{
+  if(data[id]){
+   document.getElementById(id).value=data[id];
+   parts[colorParts[id]].material.color.set(data[id]);
+  }
+ });
+
+ if(data.face){
+  document.getElementById('face').value=data.face;
+  drawFace(data.face);
+ }
+}
+
+loadAvatar();
+
+// Mouse and touch rotation
+let dragging=false;
+let previousX=0;
+
+renderer.domElement.addEventListener('pointerdown',e=>{
+ dragging=true;
+ previousX=e.clientX;
+ renderer.domElement.setPointerCapture(e.pointerId);
+});
+
+renderer.domElement.addEventListener('pointermove',e=>{
+ if(!dragging)return;
+ avatar.rotation.y+=(e.clientX-previousX)*.01;
+ previousX=e.clientX;
+});
+
+renderer.domElement.addEventListener('pointerup',()=>{
+ dragging=false;
+});
+
+function animate(){
+ requestAnimationFrame(animate);
+ renderer.render(scene,camera);
+}
+animate();
+
+window.addEventListener('resize',()=>{
+ const w=container.clientWidth;
+ const h=container.clientHeight;
+ camera.aspect=w/h;
+ camera.updateProjectionMatrix();
+ renderer.setSize(w,h);
+});
+</script>
+
+</body>
+</html>
