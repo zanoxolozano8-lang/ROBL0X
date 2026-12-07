@@ -578,9 +578,14 @@ document.getElementById('greeting').textContent =
 
 document.getElementById('sidebarUsername').textContent = username;
 document.getElementById('topUsername').textContent = '@' + username;
-
 function showPage(page) {
-  alert(page + ' page is coming soon!');
+  if (page === 'Avatar') {
+    window.location.href = 'avatar.html';
+  } else {
+    alert(page + ' page is coming soon!');
+  }
+}
+
 }
 
 function openGame(game) {
